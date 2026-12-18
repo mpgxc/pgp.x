@@ -6,6 +6,7 @@
       "root": "apps/api",
       "framework": "elysia",
       "installCommand": "bun install --frozen-lockfile",
+      "buildCommand": "bun run db:migrate:deploy",
       "entrypoint": "src/vercel.ts"
     },
     "web": {

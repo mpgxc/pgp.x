@@ -129,18 +129,22 @@ O `vercel.json` publica o monorepo como **um projeto com dois serviços** no mes
 Como os dois serviços ficam na mesma origem, o cookie `SameSite=Strict` e a checagem CSRF continuam valendo.
 Não há bindings: a SPA chama `/v1` pelo navegador, e a API não chama o web.
 
-Antes do primeiro deploy:
+Antes do primeiro deploy, crie um Postgres gerenciado (por exemplo, Neon pelo Marketplace da Vercel) e defina
+`DATABASE_URL` nas variáveis do projeto.
 
-1. Crie um Postgres gerenciado (por exemplo, Neon pelo Marketplace da Vercel) e defina `DATABASE_URL` nas
-   variáveis do projeto.
-2. Rode as migrations contra esse banco a partir da sua máquina:
+**Migrations no deploy.** O build do serviço `api` roda `bun run db:migrate:deploy` antes de publicar a função:
 
-```bash
-DATABASE_URL='postgres://...' bun run db:migrate
-```
+| Ambiente | Comportamento |
+| --- | --- |
+| Produção | Aplica as migrations pendentes. Se falharem, ou se faltar `DATABASE_URL`, o deploy falha e a versão anterior continua no ar |
+| Preview | Não migra, para que a migration de um PR não aprovado não chegue ao banco de produção. Com banco próprio por preview (branch do Neon), defina `MIGRATE_ON_PREVIEW=true` no ambiente Preview |
 
-3. `APP_ORIGIN` é opcional: as URLs do deploy (preview, branch e produção) já são aceitas. Use-o só para um
-   domínio próprio. `TRUST_PROXY` é automático na Vercel.
+O executor é idempotente e usa um advisory lock, então deploys simultâneos não aplicam a mesma migration duas
+vezes. As migrations precisam ser compatíveis com a versão anterior do código, que segue atendendo até o novo
+deploy entrar no ar.
+
+`APP_ORIGIN` é opcional: as URLs do deploy (preview, branch e produção) já são aceitas. Use-o só para um
+domínio próprio. `TRUST_PROXY` é automático na Vercel.
 
 O limite por IP é em memória, por instância da função: na Vercel ele é mais fraco que num servidor único.
 
