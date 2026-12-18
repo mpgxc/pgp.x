@@ -38,12 +38,18 @@ Pré-requisitos: Bun 1.4+ e PostgreSQL 16 (ou Docker).
 bun install
 ```
 
+Crie o `.env` na raiz e defina `POSTGRES_PASSWORD` (ele nunca é versionado; API, testes e Docker Compose leem dele):
+
 ```bash
-docker compose up -d postgres
+cp .env.example .env
 ```
 
 ```bash
-cp .env.example apps/api/.env
+sed -i "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+```
+
+```bash
+docker compose up -d postgres
 ```
 
 ```bash
@@ -84,5 +90,6 @@ bun run test
 bun run typecheck
 ```
 
-Os testes da API usam o banco `opensocial_test` (`TEST_DATABASE_URL` para sobrescrever) e recriam o schema a cada execução.
+Os testes da API usam o banco de `TEST_DATABASE_URL` (`opensocial_test`) e recriam o schema a cada execução.
+Na CI, o Postgres descartável usa autenticação `trust`, sem senha versionada.
 O teste de interoperabilidade verifica os vetores com `gpg` quando disponível (obrigatório na CI).

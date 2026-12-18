@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/index.ts",
-    "start": "NODE_ENV=production bun src/index.ts",
-    "db:migrate": "bun src/migrate.ts",
-    "test": "bun test",
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
+    "start": "NODE_ENV=production bun --env-file=../../.env src/index.ts",
+    "db:migrate": "bun --env-file=../../.env src/migrate.ts",
+    "test": "bun --env-file=../../.env test",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

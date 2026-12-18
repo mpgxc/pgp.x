@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: opensocial
-      POSTGRES_PASSWORD: opensocial
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env (veja .env.example)}
       POSTGRES_DB: opensocial
     ports:
       - "5432:5432"

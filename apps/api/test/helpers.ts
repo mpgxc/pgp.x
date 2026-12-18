@@ -11,8 +11,11 @@ import { createApp } from '../src/app';
 import type { Config } from '../src/config';
 import { migrate } from '../src/migrate';
 
-export const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? 'postgres://opensocial:opensocial@localhost:5432/opensocial_test';
+const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+if (!testDatabaseUrl) {
+  throw new Error('TEST_DATABASE_URL não definida. Copie .env.example para .env na raiz do repositório.');
+}
+export const TEST_DATABASE_URL = testDatabaseUrl;
 export const ORIGIN = 'http://localhost:5173';
 
 export async function setupDatabase(): Promise<SQL> {
