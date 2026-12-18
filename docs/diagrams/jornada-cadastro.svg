@@ -1,0 +1,60 @@
+<svg viewBox="0 0 1040 1120" width="1040" height="1120" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif">
+<defs><marker id="arrow" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#a8a29a"/></marker><marker id="arrow-rev" markerWidth="9" markerHeight="7" refX="0.5" refY="3.5" orient="auto"><path d="M8,0 L0,3.5 L8,7 Z" fill="#a8a29a"/></marker><marker id="arrow-dash" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#7a7a82"/></marker><marker id="arrow-dash-rev" markerWidth="9" markerHeight="7" refX="0.5" refY="3.5" orient="auto"><path d="M8,0 L0,3.5 L8,7 Z" fill="#7a7a82"/></marker><marker id="arrow-green" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#1a9970"/></marker><marker id="arrow-coral" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#b5432a"/></marker><marker id="arrow-dark" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#555555"/></marker></defs>
+<rect width="1040" height="1120" fill="#ffffff"/>
+<text x="520.0" y="48" fill="#8a8a8a" font-size="15" font-weight="600" text-anchor="middle" letter-spacing="0.12em">JORNADA 1 · CADASTRO E ATIVAÇÃO</text>
+<line x1="480.0" y1="144" x2="480.0" y2="208" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="480.0" y1="280" x2="480.0" y2="332" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="480.0" y1="404" x2="480.0" y2="456" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="480.0" y1="528" x2="480.0" y2="580" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="480.0" y1="652" x2="480.0" y2="704" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="480.0" y1="776" x2="480.0" y2="828" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="480.0" y1="900" x2="480.0" y2="952" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="680" y1="492.0" x2="780" y2="492.0" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 888 528 C 888 600, 800 616, 684 616" fill="none" stroke="#b5432a" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-coral)"/>
+<line x1="280" y1="616.0" x2="192" y2="616.0" stroke="#7a7a82" stroke-width="1.25" stroke-dasharray="5,4" marker-end="url(#arrow-dash)"/>
+<rect x="340" y="84" width="280" height="60" rx="30.0" fill="#ffffff"/>
+<rect x="340" y="84" width="280" height="60" rx="30.0" fill="#f1efe8" stroke="#d8d4c4" stroke-width="1.25"/>
+<text x="480.0" y="119.0" fill="#4a4a4a" font-size="15" font-weight="500" text-anchor="middle">nickname + senha</text>
+<rect x="280" y="208" width="400" height="72" rx="10" fill="#ffffff"/>
+<rect x="280" y="208" width="400" height="72" rx="10" fill="#eeedfe" stroke="#b9b5e8" stroke-width="1.25"/>
+<text x="480.0" y="240.0" fill="#3a3560" font-size="15" font-weight="500" text-anchor="middle">gerar par de chaves</text>
+<text x="480.0" y="258.0" fill="#6a63b0" font-size="11" font-weight="500" text-anchor="middle">navegador · eddsa + ecdh legacy · openpgp v4</text>
+<rect x="280" y="332" width="400" height="72" rx="10" fill="#ffffff"/>
+<rect x="280" y="332" width="400" height="72" rx="10" fill="#e1f4ee" stroke="#9dd3c2" stroke-width="1.25"/>
+<text x="480.0" y="364.0" fill="#1f6a56" font-size="15" font-weight="500" text-anchor="middle">POST /v1/accounts</text>
+<text x="480.0" y="382.0" fill="#2f8a72" font-size="11" font-weight="500" text-anchor="middle">api · valida nickname e chave · conta pending</text>
+<rect x="280" y="456" width="400" height="72" rx="10" fill="#ffffff"/>
+<rect x="280" y="456" width="400" height="72" rx="10" fill="#eeedfe" stroke="#b9b5e8" stroke-width="1.25"/>
+<text x="480.0" y="488.0" fill="#3a3560" font-size="15" font-weight="500" text-anchor="middle">salvar no IndexedDB</text>
+<text x="480.0" y="506.0" fill="#6a63b0" font-size="11" font-weight="500" text-anchor="middle">navegador · só a chave criptografada</text>
+<rect x="280" y="580" width="400" height="72" rx="10" fill="#ffffff"/>
+<rect x="280" y="580" width="400" height="72" rx="10" fill="#eeedfe" stroke="#b9b5e8" stroke-width="1.25"/>
+<text x="480.0" y="612.0" fill="#3a3560" font-size="15" font-weight="500" text-anchor="middle">baixar backup .asc</text>
+<text x="480.0" y="630.0" fill="#6a63b0" font-size="11" font-weight="500" text-anchor="middle">obrigatório · confirmação antes de ativar</text>
+<rect x="280" y="704" width="400" height="72" rx="10" fill="#ffffff"/>
+<rect x="280" y="704" width="400" height="72" rx="10" fill="#eeedfe" stroke="#b9b5e8" stroke-width="1.25"/>
+<text x="480.0" y="736.0" fill="#3a3560" font-size="15" font-weight="500" text-anchor="middle">assinar um challenge novo</text>
+<text x="480.0" y="754.0" fill="#6a63b0" font-size="11" font-weight="500" text-anchor="middle">desbloqueia com a senha · envelope canônico</text>
+<rect x="280" y="828" width="400" height="72" rx="10" fill="#ffffff"/>
+<rect x="280" y="828" width="400" height="72" rx="10" fill="#e1f4ee" stroke="#9dd3c2" stroke-width="1.25"/>
+<text x="480.0" y="860.0" fill="#1f6a56" font-size="15" font-weight="500" text-anchor="middle">POST /v1/auth/verify</text>
+<text x="480.0" y="878.0" fill="#2f8a72" font-size="11" font-weight="500" text-anchor="middle">api · consome o challenge · confere a assinatura</text>
+<rect x="320" y="952" width="320" height="64" rx="32.0" fill="#ffffff"/>
+<rect x="320" y="952" width="320" height="64" rx="32.0" fill="#e7f1fb" stroke="#a8c8e8" stroke-width="1.25"/>
+<text x="480.0" y="980.0" fill="#2a5580" font-size="15" font-weight="500" text-anchor="middle">conta ativa + sessão</text>
+<text x="480.0" y="998.0" fill="#3a70a8" font-size="11" font-weight="500" text-anchor="middle">cookie httponly · evento activated</text>
+<rect x="780" y="456" width="216" height="72" rx="10" fill="#ffffff"/>
+<rect x="780" y="456" width="216" height="72" rx="10" fill="#faede7" stroke="#e0b3a0" stroke-width="1.25"/>
+<text x="888.0" y="488.0" fill="#9a4a30" font-size="15" font-weight="500" text-anchor="middle">alerta</text>
+<text x="888.0" y="506.0" fill="#b85e40" font-size="11" font-weight="500" text-anchor="middle">o backup vira a única cópia</text>
+<rect x="16" y="580" width="176" height="72" rx="10" fill="#ffffff"/>
+<rect x="16" y="580" width="176" height="72" rx="10" fill="#f1efe8" stroke="#d8d4c4" stroke-width="1.25" stroke-dasharray="5,4"/>
+<text x="104.0" y="612.0" fill="#4a4a4a" font-size="15" font-weight="500" text-anchor="middle">expira em 15 min</text>
+<text x="104.0" y="630.0" fill="#8a8577" font-size="11" font-weight="500" text-anchor="middle">nickname liberado</text>
+<rect x="492" y="305" width="88" height="15" fill="#ffffff"/>
+<text x="496.0" y="316" fill="#8a8a8a" font-size="11" font-weight="400" text-anchor="start">chave pública</text>
+<rect x="708" y="471" width="45" height="15" fill="#ffffff"/>
+<text x="730" y="482" fill="#8a8a8a" font-size="11" font-weight="400" text-anchor="middle">falhou</text>
+<rect x="207" y="595" width="57" height="15" fill="#ffffff"/>
+<text x="236" y="606" fill="#8a8a8a" font-size="11" font-weight="400" text-anchor="middle">abandono</text>
+</svg>
