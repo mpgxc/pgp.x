@@ -1,0 +1,57 @@
+<svg viewBox="0 0 1120 680" width="1120" height="680" xmlns="http://www.w3.org/2000/svg" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif">
+<defs><marker id="arrow" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#a8a29a"/></marker><marker id="arrow-rev" markerWidth="9" markerHeight="7" refX="0.5" refY="3.5" orient="auto"><path d="M8,0 L0,3.5 L8,7 Z" fill="#a8a29a"/></marker><marker id="arrow-dash" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#7a7a82"/></marker><marker id="arrow-dash-rev" markerWidth="9" markerHeight="7" refX="0.5" refY="3.5" orient="auto"><path d="M8,0 L0,3.5 L8,7 Z" fill="#7a7a82"/></marker><marker id="arrow-green" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#1a9970"/></marker><marker id="arrow-coral" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#b5432a"/></marker><marker id="arrow-dark" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#555555"/></marker></defs>
+<rect width="1120" height="680" fill="#ffffff"/>
+<text x="560.0" y="48" fill="#8a8a8a" font-size="15" font-weight="600" text-anchor="middle" letter-spacing="0.12em">CICLO DE VIDA DA CONTA E DA CHAVE</text>
+<rect x="48" y="96" width="1024" height="272" rx="12" fill="none" stroke="#3a6ea8" stroke-width="1.25" stroke-dasharray="6,5"/>
+<rect x="66" y="88" width="41" height="16" fill="#ffffff"/>
+<text x="70" y="100" fill="#3a6ea8" font-size="11" font-weight="600">conta</text>
+<rect x="48" y="432" width="1024" height="196" rx="12" fill="none" stroke="#8b7fd4" stroke-width="1.25" stroke-dasharray="6,5"/>
+<rect x="66" y="424" width="41" height="16" fill="#ffffff"/>
+<text x="70" y="436" fill="#8b7fd4" font-size="11" font-weight="600">chave</text>
+<line x1="264" y1="198.0" x2="360" y2="198.0" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="560" y1="198" x2="656" y2="198" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="856" y1="198" x2="896" y2="198" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="460.0" y1="236" x2="460.0" y2="288" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="264" y1="534.0" x2="360" y2="534.0" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 560 518 C 608 518, 608 502, 652 502" fill="none" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M 560 550 C 608 550, 608 578, 652 578" fill="none" stroke="#a8a29a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="88" y="168" width="176" height="60" rx="30.0" fill="#ffffff"/>
+<rect x="88" y="168" width="176" height="60" rx="30.0" fill="#f1efe8" stroke="#d8d4c4" stroke-width="1.25"/>
+<text x="176.0" y="203.0" fill="#4a4a4a" font-size="15" font-weight="500" text-anchor="middle">POST /accounts</text>
+<rect x="360" y="160" width="200" height="76" rx="10" fill="#ffffff"/>
+<rect x="360" y="160" width="200" height="76" rx="10" fill="#f1efe8" stroke="#d8d4c4" stroke-width="1.25"/>
+<text x="460.0" y="194.0" fill="#4a4a4a" font-size="15" font-weight="500" text-anchor="middle">pending</text>
+<text x="460.0" y="212.0" fill="#8a8577" font-size="11" font-weight="500" text-anchor="middle">até 15 min</text>
+<rect x="656" y="160" width="200" height="76" rx="10" fill="#ffffff"/>
+<rect x="656" y="160" width="200" height="76" rx="10" fill="#e7f1fb" stroke="#a8c8e8" stroke-width="1.25"/>
+<text x="756.0" y="194.0" fill="#2a5580" font-size="15" font-weight="500" text-anchor="middle">active</text>
+<text x="756.0" y="212.0" fill="#3a70a8" font-size="11" font-weight="500" text-anchor="middle">prova de posse gravada</text>
+<rect x="896" y="160" width="152" height="76" rx="10" fill="#ffffff"/>
+<rect x="896" y="160" width="152" height="76" rx="10" fill="#faede7" stroke="#e0b3a0" stroke-width="1.25" stroke-dasharray="5,4"/>
+<text x="972.0" y="194.0" fill="#9a4a30" font-size="15" font-weight="500" text-anchor="middle">suspended</text>
+<text x="972.0" y="212.0" fill="#b85e40" font-size="11" font-weight="500" text-anchor="middle">moderação · futuro</text>
+<rect x="360" y="288" width="200" height="56" rx="10" fill="#ffffff"/>
+<rect x="360" y="288" width="200" height="56" rx="10" fill="#f1efe8" stroke="#d8d4c4" stroke-width="1.25" stroke-dasharray="5,4"/>
+<text x="460.0" y="312.0" fill="#4a4a4a" font-size="15" font-weight="500" text-anchor="middle">expirada</text>
+<text x="460.0" y="330.0" fill="#8a8577" font-size="11" font-weight="500" text-anchor="middle">nickname liberado</text>
+<rect x="88" y="496" width="176" height="76" rx="10" fill="#ffffff"/>
+<rect x="88" y="496" width="176" height="76" rx="10" fill="#f1efe8" stroke="#d8d4c4" stroke-width="1.25"/>
+<text x="176.0" y="530.0" fill="#4a4a4a" font-size="15" font-weight="500" text-anchor="middle">pending</text>
+<text x="176.0" y="548.0" fill="#8a8577" font-size="11" font-weight="500" text-anchor="middle">junto com a conta</text>
+<rect x="360" y="496" width="200" height="76" rx="10" fill="#ffffff"/>
+<rect x="360" y="496" width="200" height="76" rx="10" fill="#e7f1fb" stroke="#a8c8e8" stroke-width="1.25"/>
+<text x="460.0" y="530.0" fill="#2a5580" font-size="15" font-weight="500" text-anchor="middle">active</text>
+<text x="460.0" y="548.0" fill="#3a70a8" font-size="11" font-weight="500" text-anchor="middle">uma por conta</text>
+<rect x="656" y="472" width="240" height="60" rx="10" fill="#ffffff"/>
+<rect x="656" y="472" width="240" height="60" rx="10" fill="#faede7" stroke="#e0b3a0" stroke-width="1.25" stroke-dasharray="5,4"/>
+<text x="776.0" y="498.0" fill="#9a4a30" font-size="15" font-weight="500" text-anchor="middle">rotated</text>
+<text x="776.0" y="516.0" fill="#b85e40" font-size="11" font-weight="500" text-anchor="middle">futuro · derruba as sessões</text>
+<rect x="656" y="548" width="240" height="60" rx="10" fill="#ffffff"/>
+<rect x="656" y="548" width="240" height="60" rx="10" fill="#faede7" stroke="#e0b3a0" stroke-width="1.25" stroke-dasharray="5,4"/>
+<text x="776.0" y="574.0" fill="#9a4a30" font-size="15" font-weight="500" text-anchor="middle">revoked</text>
+<text x="776.0" y="592.0" fill="#b85e40" font-size="11" font-weight="500" text-anchor="middle">futuro · derruba as sessões</text>
+<rect x="586" y="177" width="45" height="15" fill="#ffffff"/>
+<text x="608" y="188" fill="#8a8a8a" font-size="11" font-weight="400" text-anchor="middle">verify</text>
+<rect x="290" y="513" width="45" height="15" fill="#ffffff"/>
+<text x="312" y="524" fill="#8a8a8a" font-size="11" font-weight="400" text-anchor="middle">verify</text>
+</svg>
