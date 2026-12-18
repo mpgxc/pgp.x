@@ -1,6 +1,5 @@
 {
-  "warning": "Chaves exclusivas de teste. Nunca use em produção.",
-  "passphrase": "test-vector-only-not-a-secret",
+  "note": "Vetores de verificação: a chave privada que os gerou não é guardada.",
   "fingerprint": "21e86bd9e541808d145acec3996eaf322d968c67",
   "authEnvelope": {
     "payloadFile": "auth-envelope.v1.json",

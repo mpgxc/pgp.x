@@ -1,26 +1,21 @@
 /**
  * Gera os vetores de teste de interoperabilidade em test-vectors/.
  *
- * A chave gerada aqui é EXCLUSIVA para testes. Nunca use chaves reais de
- * usuários em fixtures. Rode novamente apenas se o formato do protocolo mudar.
+ * A chave privada é gerada só em memória e descartada: o repositório guarda
+ * apenas chave pública, payload e assinatura, que bastam para verificar.
+ * Rode novamente apenas se o formato do protocolo mudar.
  */
 import * as openpgp from 'openpgp';
 import { buildAuthEnvelope, bytesToBase64, encodeCanonical } from '../src';
 import { keyGenerationOptions } from '../src/openpgp';
 
-const PASSPHRASE = 'test-vector-only-not-a-secret';
 const outDir = new URL('../test-vectors/', import.meta.url);
 
 const { privateKey, publicKey } = await openpgp.generateKey({
   ...keyGenerationOptions('vector_alice'),
-  passphrase: PASSPHRASE,
-  format: 'armored',
+  format: 'object',
 });
-const unlocked = await openpgp.decryptKey({
-  privateKey: await openpgp.readPrivateKey({ armoredKey: privateKey }),
-  passphrase: PASSPHRASE,
-});
-const fingerprint = unlocked.getFingerprint();
+const fingerprint = privateKey.getFingerprint();
 
 const envelope = buildAuthEnvelope({
   challengeId: '00000000-0000-4000-8000-000000000001',
@@ -33,21 +28,19 @@ const envelope = buildAuthEnvelope({
 const payload = encodeCanonical(envelope);
 const signature = await openpgp.sign({
   message: await openpgp.createMessage({ binary: payload }),
-  signingKeys: unlocked,
+  signingKeys: privateKey,
   detached: true,
   format: 'armored',
 });
 
-await Bun.write(new URL('alice.pub.asc', outDir), publicKey);
-await Bun.write(new URL('alice.sec.asc', outDir), privateKey);
+await Bun.write(new URL('alice.pub.asc', outDir), publicKey.armor());
 await Bun.write(new URL('auth-envelope.v1.json', outDir), payload);
 await Bun.write(new URL('auth-envelope.v1.json.asc', outDir), signature as string);
 await Bun.write(
   new URL('vectors.json', outDir),
   JSON.stringify(
     {
-      warning: 'Chaves exclusivas de teste. Nunca use em produção.',
-      passphrase: PASSPHRASE,
+      note: 'Vetores de verificação: a chave privada que os gerou não é guardada.',
       fingerprint,
       authEnvelope: {
         payloadFile: 'auth-envelope.v1.json',
