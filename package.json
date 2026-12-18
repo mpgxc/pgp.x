@@ -1,0 +1,19 @@
+{
+  "name": "opensocial",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "bun --cwd apps/api dev",
+    "dev:web": "bun --cwd apps/web dev",
+    "db:migrate": "bun --cwd apps/api db:migrate",
+    "build": "bun --cwd apps/web build",
+    "start": "bun --cwd apps/api start",
+    "test": "bun run --filter '@opensocial/protocol' test && bun run --filter '@opensocial/api' test",
+    "typecheck": "bun run --filter '*' typecheck",
+    "vectors": "bun --cwd packages/protocol vectors"
+  }
+}

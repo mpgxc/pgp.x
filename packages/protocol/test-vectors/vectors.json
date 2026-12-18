@@ -1,0 +1,9 @@
+{
+  "note": "Vetores de verificação: a chave privada que os gerou não é guardada.",
+  "fingerprint": "21e86bd9e541808d145acec3996eaf322d968c67",
+  "authEnvelope": {
+    "payloadFile": "auth-envelope.v1.json",
+    "payloadBase64": "eyJjaGFsbGVuZ2VfaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE4VDAwOjAwOjAwLjAwMFoiLCJrZXlfZmluZ2VycHJpbnQiOiIyMWU4NmJkOWU1NDE4MDhkMTQ1YWNlYzM5OTZlYWYzMjJkOTY4YzY3Iiwibmlja25hbWUiOiJ2ZWN0b3JfYWxpY2UiLCJub25jZSI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJ0eXBlIjoib3BlbnNvY2lhbC5hdXRoIiwidmVyc2lvbiI6MX0=",
+    "signatureFile": "auth-envelope.v1.json.asc"
+  }
+}

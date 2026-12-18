@@ -1,0 +1,72 @@
+import { Elysia } from 'elysia';
+import { ProtocolError } from '@opensocial/protocol';
+import type { Config } from './config';
+import { AccountsService } from './modules/accounts/service';
+import { accountsRoutes } from './modules/accounts/routes';
+import { AuthService } from './modules/authentication/service';
+import { authenticationRoutes } from './modules/authentication/routes';
+import { type Clock, systemClock } from './shared/clock';
+import type { Database } from './shared/database';
+import { AppError } from './shared/errors';
+import { API_SECURITY_HEADERS, errorBody, isCrossSiteWrite, jsonError } from './shared/http';
+import { staticWeb } from './shared/static';
+
+export interface AppDeps {
+  db: Database;
+  config: Config;
+  clock?: Clock;
+}
+
+/** Raiz de composição: instancia serviços, injeta dependências e monta as rotas. */
+export function createApp({ db, config, clock = systemClock }: AppDeps) {
+  const auth = new AuthService({ db, clock });
+  const accounts = new AccountsService({ db, clock, challenges: auth });
+
+  const api = new Elysia({ prefix: '/v1' })
+    .onRequest(({ set }) => {
+      Object.assign(set.headers, API_SECURITY_HEADERS);
+    })
+    .use(accountsRoutes(accounts))
+    .use(authenticationRoutes(auth, { production: config.production }));
+
+  const app = new Elysia({ serve: { maxRequestBodySize: 64 * 1024 } })
+    .onRequest(({ request }) => {
+      if (isCrossSiteWrite(request, config.allowedOrigins)) {
+        return jsonError(403, 'cross_site_request', 'Requisição de origem não permitida.');
+      }
+    })
+    .onError(({ code, error, set }) => {
+      Object.assign(set.headers, API_SECURITY_HEADERS);
+      if (error instanceof AppError) {
+        set.status = error.status;
+        return errorBody(error.code, error.message);
+      }
+      if (error instanceof ProtocolError) {
+        set.status = error.code.startsWith('signature_') ? 401 : 400;
+        return errorBody(error.code, error.message);
+      }
+      switch (code) {
+        case 'VALIDATION':
+        case 'PARSE':
+          set.status = 400;
+          return errorBody('validation_error', 'Requisição inválida.');
+        case 'NOT_FOUND':
+          set.status = 404;
+          return errorBody('not_found', 'Rota não encontrada.');
+        default:
+          // Nunca logar corpo de requisição: pode conter material sensível.
+          console.error('[api] erro inesperado', error);
+          set.status = 500;
+          return errorBody('internal_error', 'Erro interno.');
+      }
+    })
+    .get('/health', async () => {
+      await db`SELECT 1`;
+      return { status: 'ok' };
+    })
+    .use(api);
+
+  return config.webDist ? app.use(staticWeb(config.webDist)) : app;
+}
+
+export type App = ReturnType<typeof createApp>;

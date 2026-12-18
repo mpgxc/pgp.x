@@ -1,0 +1,22 @@
+{
+  "name": "@opensocial/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
+    "start": "NODE_ENV=production bun --env-file=../../.env src/index.ts",
+    "db:migrate": "bun --env-file=../../.env src/migrate.ts",
+    "test": "bun --env-file=../../.env test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@opensocial/protocol": "workspace:*",
+    "elysia": "1.4.32"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "openpgp": "6.3.3",
+    "typescript": "^7.1.2"
+  }
+}
