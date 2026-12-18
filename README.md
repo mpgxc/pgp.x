@@ -271,6 +271,33 @@ DATABASE_URL=postgres://... APP_ORIGIN=https://seu-dominio bun run start
 
 A API serve o build da SPA com CSP rígida e o cookie de sessão `__Host-os_session` (Secure, HttpOnly, SameSite=Strict).
 
+### Deploy na Vercel (serviços)
+
+O `vercel.json` publica o monorepo como **um projeto com dois serviços** no mesmo domínio:
+
+| Serviço | Pasta | Público em | O que é |
+| --- | --- | --- | --- |
+| `api` | `apps/api` | `/v1/*` e `/health` | Elysia como função Bun (`src/vercel.ts`, sem `listen`) |
+| `web` | `apps/web` | todo o resto | build do Vite na CDN, fallback para `index.html` e CSP rígida |
+
+Como os dois serviços ficam na mesma origem, o cookie `SameSite=Strict` e a checagem CSRF continuam valendo.
+Não há bindings: a SPA chama `/v1` pelo navegador, e a API não chama o web.
+
+Antes do primeiro deploy:
+
+1. Crie um Postgres gerenciado (por exemplo, Neon pelo Marketplace da Vercel) e defina `DATABASE_URL` nas
+   variáveis do projeto.
+2. Rode as migrations contra esse banco a partir da sua máquina:
+
+```bash
+DATABASE_URL='postgres://...' bun run db:migrate
+```
+
+3. `APP_ORIGIN` é opcional: as URLs do deploy (preview, branch e produção) já são aceitas. Use-o só para um
+   domínio próprio. `TRUST_PROXY` é automático na Vercel.
+
+O limite por IP é em memória, por instância da função: na Vercel ele é mais fraco que num servidor único.
+
 ## Testes
 
 ```bash

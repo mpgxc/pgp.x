@@ -12,6 +12,9 @@ import { API_SECURITY_HEADERS, RATE_LIMITED_ROUTES, clientIp, errorBody, isCross
 import { FixedWindowRateLimiter } from './shared/rate-limit';
 import { staticWeb } from './shared/static';
 
+/** Limite do corpo das requisições. */
+export const MAX_BODY_BYTES = 64 * 1024;
+
 export interface AppDeps {
   db: Database;
   config: Config;
@@ -31,8 +34,12 @@ export function createApp({ db, config, clock = systemClock }: AppDeps) {
     .use(accountsRoutes(accounts))
     .use(authenticationRoutes(auth, { production: config.production }));
 
-  const app = new Elysia({ serve: { maxRequestBodySize: 64 * 1024 } })
+  const app = new Elysia({ serve: { maxRequestBodySize: MAX_BODY_BYTES } })
     .onRequest(({ request, server }) => {
+      // Também vale quando não há Bun.serve (função na Vercel), onde maxRequestBodySize não se aplica.
+      if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+        return jsonError(413, 'payload_too_large', 'Corpo da requisição acima de 64 KB.');
+      }
       if (isCrossSiteWrite(request, config.allowedOrigins)) {
         return jsonError(403, 'cross_site_request', 'Requisição de origem não permitida.');
       }

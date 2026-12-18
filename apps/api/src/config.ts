@@ -21,10 +21,20 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (!databaseUrl) throw new Error('DATABASE_URL não configurada');
 
   const port = Number(env.PORT ?? 3000);
-  const allowedOrigins = (env.APP_ORIGIN ?? 'http://localhost:5173')
-    .split(',')
+  // Na Vercel cada deploy tem a própria URL (preview, branch, produção): todas são a mesma origem
+  // da SPA, porque web e api ficam no mesmo domínio via rewrites.
+  const onVercel = env.VERCEL === '1';
+  const vercelOrigins = onVercel
+    ? [env.VERCEL_URL, env.VERCEL_BRANCH_URL, env.VERCEL_PROJECT_PRODUCTION_URL]
+        .filter((host): host is string => !!host)
+        .map((host) => `https://${host}`)
+    : [];
+  const allowedOrigins = [
+    ...(env.APP_ORIGIN ?? (onVercel ? '' : 'http://localhost:5173')).split(','),
+    ...vercelOrigins,
+  ]
     .map((origin) => origin.trim())
-    .filter(Boolean);
+    .filter((origin, i, all) => origin && all.indexOf(origin) === i);
   const perMinute = Number(env.RATE_LIMIT_PER_MINUTE ?? 20);
   const dist = resolve(env.WEB_DIST ?? resolve(import.meta.dir, '../../web/dist'));
 
@@ -33,8 +43,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     port,
     allowedOrigins,
     production,
-    webDist: production && existsSync(resolve(dist, 'index.html')) ? dist : null,
+    // Na Vercel o serviço "web" entrega a SPA pela CDN; a API só responde /v1 e /health.
+    webDist: production && !onVercel && existsSync(resolve(dist, 'index.html')) ? dist : null,
     rateLimit: perMinute > 0 ? { windowMs: 60_000, max: perMinute } : null,
-    trustProxy: env.TRUST_PROXY === 'true',
+    // A Vercel sobrescreve X-Forwarded-For com o IP real do cliente (não aceita valor externo).
+    trustProxy: env.TRUST_PROXY === 'true' || onVercel,
   };
 }
