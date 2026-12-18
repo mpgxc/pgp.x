@@ -1,0 +1,22 @@
+{
+  "name": "@opensocial/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./openpgp": "./src/openpgp.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json",
+    "vectors": "bun run scripts/generate-test-vectors.ts"
+  },
+  "dependencies": {
+    "openpgp": "6.3.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.1.2"
+  }
+}
