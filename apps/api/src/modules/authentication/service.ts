@@ -13,7 +13,7 @@ import { verifyDetachedSignature } from '@opensocial/protocol/openpgp';
 import type { Clock } from '../../shared/clock';
 import { constantTimeEqual, randomBase64Url, sha256 } from '../../shared/crypto';
 import type { Database } from '../../shared/database';
-import { badRequest, forbidden, notFound, unauthorized } from '../../shared/errors';
+import { badRequest, forbidden, notFound, tooManyRequests, unauthorized } from '../../shared/errors';
 import { PENDING_ACCOUNT_TTL_MS } from '../accounts/policy';
 import { type AccountRow, accountsRepository } from '../accounts/repository';
 import type { ChallengeIssuer } from '../accounts/service';
@@ -25,6 +25,8 @@ import { challengesRepository, sessionsRepository } from './repository';
 export const CHALLENGE_TTL_MS = 2 * 60_000;
 export const SESSION_TTL_MS = 7 * 24 * 60 * 60_000;
 export const MAX_AUTH_PAYLOAD_BYTES = 2048;
+/** Challenges válidos simultâneos por conta (limita emissão a 5 a cada CHALLENGE_TTL_MS). */
+export const MAX_UNEXPIRED_CHALLENGES = 5;
 
 export interface AuthenticatedSession {
   sessionId: string;
@@ -50,9 +52,13 @@ export class AuthService implements ChallengeIssuer {
   constructor(private readonly deps: Deps) {}
 
   async issueChallenge(db: Database, account: AccountRow, key: KeyRow): Promise<ChallengeView> {
-    const nonceBytes = crypto.getRandomValues(new Uint8Array(32));
-    const nonce = bytesToBase64Url(nonceBytes);
     const issuedAt = this.deps.clock();
+    // Mantém a tabela limitada: vencidos saem, e cada conta tem um teto de challenges válidos.
+    await challengesRepository.deleteExpiredForAccount(db, account.id, issuedAt);
+    if ((await challengesRepository.countUnexpiredForAccount(db, account.id, issuedAt)) >= MAX_UNEXPIRED_CHALLENGES) {
+      throw tooManyRequests('too_many_challenges', 'Muitas tentativas para esta conta. Aguarde alguns minutos.');
+    }
+    const nonce = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
     const expiresAt = new Date(issuedAt.getTime() + CHALLENGE_TTL_MS);
     const row = await challengesRepository.insert(db, {
       accountId: account.id,
@@ -152,6 +158,7 @@ export class AuthService implements ChallengeIssuer {
           now,
         });
       }
+      await sessionsRepository.deleteStaleForAccount(tx, account.id, now);
       await sessionsRepository.insert(tx, {
         accountId: account.id,
         keyId: key.id,

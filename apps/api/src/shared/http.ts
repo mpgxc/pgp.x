@@ -52,9 +52,24 @@ export function errorBody(code: string, message: string): ApiErrorBody {
   return { error: { code, message } };
 }
 
-export function jsonError(status: number, code: string, message: string): Response {
+export function jsonError(status: number, code: string, message: string, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(errorBody(code, message)), {
     status,
-    headers: { 'content-type': 'application/json', ...API_SECURITY_HEADERS },
+    headers: { 'content-type': 'application/json', ...API_SECURITY_HEADERS, ...headers },
   });
+}
+
+/** Rotas públicas que gravam no banco: limitadas por IP. */
+export const RATE_LIMITED_ROUTES = new Set(['POST /v1/accounts', 'POST /v1/auth/challenges', 'POST /v1/auth/verify']);
+
+export function clientIp(
+  request: Request,
+  server: { requestIP(request: Request): { address: string } | null } | null | undefined,
+  trustProxy: boolean,
+): string {
+  if (trustProxy) {
+    const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+    if (forwarded) return forwarded;
+  }
+  return server?.requestIP(request)?.address ?? 'unknown';
 }

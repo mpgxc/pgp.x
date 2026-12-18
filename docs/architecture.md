@@ -162,8 +162,10 @@ indefinida de nickname).
 ### 6.2 Login
 
 `POST /v1/auth/challenges` → o cliente confere se o fingerprint do challenge é o da chave local → desbloqueia
-a chave com a senha → assina → `POST /v1/auth/verify`. Sem a chave no navegador, o usuário importa o backup;
-ele é lido localmente, a senha é conferida e a chave só é salva após um login bem-sucedido.
+a chave com a senha → assina → `POST /v1/auth/verify`. Sem a chave no navegador, ou se a chave salva não for
+mais a chave ativa da conta, o usuário importa o backup; ele é lido localmente, a senha é conferida e a chave só
+é salva (substituindo a antiga) após um login bem-sucedido. Se o IndexedDB falhar no cadastro, a ativação
+continua e o backup baixado passa a ser a única cópia.
 
 ### 6.3 Regras do challenge
 
@@ -174,7 +176,18 @@ ele é lido localmente, a senha é conferida e a chave só é salva após um log
 - Conferências: nickname, fingerprint, `issued_at` e hash do nonce (comparação em tempo constante), estado da
   conta e da chave, assinatura sobre os bytes exatos e emitida pela chave primária registrada.
 
-### 6.4 Sessão e CSRF
+### 6.4 Limites contra abuso
+
+- Por IP: `POST /v1/accounts`, `POST /v1/auth/challenges` e `POST /v1/auth/verify` aceitam
+  `RATE_LIMIT_PER_MINUTE` requisições por minuto (padrão 20; 0 desliga). Acima disso: 429
+  `too_many_requests` com `Retry-After`. Janela fixa em memória, com no máximo 10 mil IPs (os mais antigos
+  saem primeiro). O IP vem do socket; `TRUST_PROXY=true` passa a usar o primeiro `X-Forwarded-For`.
+- Por conta: no máximo **5 challenges não expirados**; acima disso, 429 `too_many_challenges`. Os challenges
+  expirados da conta são apagados a cada emissão, então a tabela não cresce sem limite.
+- Sessões expiradas ou revogadas da conta são apagadas a cada login.
+- O limitador em memória vale por instância; com várias instâncias, ele passa para o Postgres ou um proxy.
+
+### 6.5 Sessão e CSRF
 
 - Token aleatório de 256 bits em cookie `HttpOnly`, `SameSite=Strict`, `Path=/`; em produção `Secure` com
   prefixo `__Host-`. O banco guarda só o SHA-256. Validade de 7 dias.
@@ -183,6 +196,8 @@ ele é lido localmente, a senha é conferida e a chave só é salva após um log
 - CSRF: além do `SameSite=Strict`, requisições que alteram estado são rejeitadas se `Sec-Fetch-Site` indicar
   outra origem ou se `Origin` não estiver em `APP_ORIGIN`.
 - Nada em `localStorage`: o IndexedDB guarda apenas a chave privada **já criptografada**.
+- O logout só limpa o estado do cliente quando o servidor confirma (204 ou 401); numa falha de rede o cookie
+  pode continuar válido, então a sessão é mantida e o usuário tenta de novo.
 
 ## 7. Frontend
 
@@ -225,7 +240,8 @@ Ajustes previstos para a Sprint 2 (lacunas do documento original):
 
 Os erros seguem `{ "error": { "code", "message" } }` com códigos estáveis (`nickname_taken`,
 `key_private_material`, `challenge_invalid`, `challenge_expired`, `signature_invalid`,
-`payload_not_canonical`, `envelope_invalid`, `cross_site_request`…). Corpo limitado a 64 KB.
+`payload_not_canonical`, `envelope_invalid`, `cross_site_request`, `too_many_requests`,
+`too_many_challenges`…). Corpo limitado a 64 KB.
 
 ## 10. Testes
 
@@ -242,7 +258,7 @@ Os erros seguem `{ "error": { "code", "message" } }` com códigos estáveis (`ni
 ## 11. Decisões pendentes
 
 - Renovação deslizante da sessão (hoje a validade é fixa em 7 dias).
-- Rate limiting de `POST /v1/auth/challenges` e `POST /v1/accounts` (por IP e por nickname).
+- Rate limiting distribuído (hoje é em memória, por instância).
 - Uma chave por conta na POC (o índice parcial garante isso); múltiplos dispositivos ficam para depois.
 - Quais ações sociais são assinadas (likes, follows) e quais são só autenticadas por sessão.
 - Tabelas e rotas de curtidas, comentários e reposts (citadas na Sprint 3, ausentes no modelo).

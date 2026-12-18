@@ -1,6 +1,6 @@
 import type { SessionView } from '@opensocial/protocol';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
 
 type SessionState =
   | { status: 'loading' }
@@ -10,6 +10,7 @@ type SessionState =
 interface SessionContextValue {
   state: SessionState;
   setSession: (session: SessionView) => void;
+  /** Revoga a sessão no servidor. Lança erro se o servidor não confirmar. */
   logout: () => Promise<void>;
 }
 
@@ -27,7 +28,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const setSession = useCallback((session: SessionView) => setState({ status: 'authenticated', session }), []);
   const logout = useCallback(async () => {
-    await api.logout().catch(() => undefined);
+    try {
+      await api.logout();
+    } catch (error) {
+      // 401: a sessão já não vale no servidor. Qualquer outra falha mantém o
+      // estado, porque o cookie HttpOnly pode continuar válido.
+      if (!(error instanceof ApiError && error.status === 401)) throw error;
+    }
     setState({ status: 'anonymous' });
   }, []);
 

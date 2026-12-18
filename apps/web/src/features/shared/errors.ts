@@ -10,6 +10,8 @@ const MESSAGES: Record<string, string> = {
   challenge_expired: 'O desafio expirou. Tente novamente.',
   signature_invalid: 'A assinatura não confere com a chave registrada.',
   network_error: 'Não foi possível falar com o servidor.',
+  too_many_requests: 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.',
+  too_many_challenges: 'Muitas tentativas para esta conta. Aguarde alguns minutos.',
 };
 
 export function describeError(error: unknown): string {

@@ -44,6 +44,8 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     allowedOrigins: [ORIGIN],
     production: false,
     webDist: null,
+    rateLimit: null,
+    trustProxy: false,
     ...overrides,
   };
 }
