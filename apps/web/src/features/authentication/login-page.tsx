@@ -44,23 +44,31 @@ export function LoginPage() {
       setBusy('Carregando sua chave…');
       const crypto = await loadCrypto();
 
-      // 1. Chave privada: deste navegador ou de um backup importado agora.
-      let identity: Omit<StoredIdentity, 'savedAt'> | undefined = await keystore.get(normalized);
-      const importing = !identity;
-      if (!identity) {
-        if (!backupFile) {
-          setNeedsBackup(true);
-          setBusy(null);
-          return;
-        }
+      // 1. Chave privada: um backup escolhido agora tem prioridade sobre a deste navegador.
+      const local = await keystore.get(normalized);
+      let identity: Omit<StoredIdentity, 'savedAt'>;
+      const importing = !!backupFile;
+      if (backupFile) {
         identity = { nickname: normalized, ...(await crypto.readBackup(await backupFile.text(), passphrase)) };
+      } else if (local) {
+        identity = local;
+      } else {
+        setNeedsBackup(true);
+        setBusy(null);
+        return;
       }
 
       // 2. Challenge do servidor, vinculado à chave ativa da conta.
       setBusy('Solicitando desafio…');
       const challenge = await api.requestChallenge(normalized);
       if (challenge.keyFingerprint !== identity.fingerprint) {
-        throw new Error(`Esta chave não é a chave ativa de @${normalized}.`);
+        if (!importing) {
+          // A chave salva aqui ficou desatualizada (conta recriada ou chave trocada):
+          // oferece importar o backup da chave ativa, que substituirá a local.
+          setNeedsBackup(true);
+          throw new Error(`A chave salva neste navegador não é a chave ativa de @${normalized}. Importe o backup da chave ativa.`);
+        }
+        throw new Error(`O backup escolhido não é a chave ativa de @${normalized}.`);
       }
 
       // 3. Desbloqueio local e assinatura do envelope opensocial.auth.
@@ -101,6 +109,7 @@ export function LoginPage() {
                       onClick={() => {
                         setNickname(identity.nickname);
                         setNeedsBackup(false);
+                        setBackupFile(null);
                       }}
                     >
                       @{identity.nickname}
@@ -120,6 +129,7 @@ export function LoginPage() {
               onChange={(e) => {
                 setNickname(e.target.value);
                 setNeedsBackup(false);
+                setBackupFile(null);
               }}
               disabled={!!busy}
             />
@@ -135,7 +145,7 @@ export function LoginPage() {
 
             {needsBackup && (
               <Alert>
-                <AlertTitle>Chave não encontrada neste navegador</AlertTitle>
+                <AlertTitle>Importe o backup da sua chave</AlertTitle>
                 <AlertDescription>
                   <p>Selecione o backup (.asc) da sua chave privada. Ele é lido localmente e nunca é enviado.</p>
                   <div className="mt-2 grid w-full gap-2">

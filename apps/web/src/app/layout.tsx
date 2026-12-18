@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useSession } from './session';
@@ -5,6 +6,7 @@ import { useSession } from './session';
 export function Layout({ children }: { children: React.ReactNode }) {
   const { state, logout } = useSession();
   const [, navigate] = useLocation();
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -20,12 +22,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Link href="/me" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
                   @{state.session.account.nickname}
                 </Link>
+                {logoutFailed && (
+                  <span role="alert" className="text-xs text-destructive">
+                    Não foi possível sair. Tente de novo.
+                  </span>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={async () => {
-                    await logout();
-                    navigate('/');
+                    try {
+                      await logout();
+                      setLogoutFailed(false);
+                      navigate('/');
+                    } catch {
+                      setLogoutFailed(true);
+                    }
                   }}
                 >
                   Sair

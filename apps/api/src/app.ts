@@ -8,7 +8,8 @@ import { authenticationRoutes } from './modules/authentication/routes';
 import { type Clock, systemClock } from './shared/clock';
 import type { Database } from './shared/database';
 import { AppError } from './shared/errors';
-import { API_SECURITY_HEADERS, errorBody, isCrossSiteWrite, jsonError } from './shared/http';
+import { API_SECURITY_HEADERS, RATE_LIMITED_ROUTES, clientIp, errorBody, isCrossSiteWrite, jsonError } from './shared/http';
+import { FixedWindowRateLimiter } from './shared/rate-limit';
 import { staticWeb } from './shared/static';
 
 export interface AppDeps {
@@ -21,6 +22,7 @@ export interface AppDeps {
 export function createApp({ db, config, clock = systemClock }: AppDeps) {
   const auth = new AuthService({ db, clock });
   const accounts = new AccountsService({ db, clock, challenges: auth });
+  const limiter = config.rateLimit ? new FixedWindowRateLimiter(config.rateLimit) : null;
 
   const api = new Elysia({ prefix: '/v1' })
     .onRequest(({ set }) => {
@@ -30,9 +32,17 @@ export function createApp({ db, config, clock = systemClock }: AppDeps) {
     .use(authenticationRoutes(auth, { production: config.production }));
 
   const app = new Elysia({ serve: { maxRequestBodySize: 64 * 1024 } })
-    .onRequest(({ request }) => {
+    .onRequest(({ request, server }) => {
       if (isCrossSiteWrite(request, config.allowedOrigins)) {
         return jsonError(403, 'cross_site_request', 'Requisição de origem não permitida.');
+      }
+      if (limiter && RATE_LIMITED_ROUTES.has(`${request.method} ${new URL(request.url).pathname}`)) {
+        const retryAfter = limiter.consume(clientIp(request, server, config.trustProxy));
+        if (retryAfter > 0) {
+          return jsonError(429, 'too_many_requests', 'Muitas requisições. Tente novamente em instantes.', {
+            'retry-after': String(retryAfter),
+          });
+        }
       }
     })
     .onError(({ code, error, set }) => {

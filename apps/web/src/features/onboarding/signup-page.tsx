@@ -20,8 +20,8 @@ import { Steps } from '../shared/steps';
 type Step =
   | { name: 'form' }
   | { name: 'working'; label: string }
-  | { name: 'backup'; nickname: string; fingerprint: string; armoredPrivateKey: string }
-  | { name: 'activating'; nickname: string; fingerprint: string; armoredPrivateKey: string };
+  | { name: 'backup'; nickname: string; fingerprint: string; armoredPrivateKey: string; stored: boolean }
+  | { name: 'activating'; nickname: string; fingerprint: string; armoredPrivateKey: string; stored: boolean };
 
 const MIN_PASSPHRASE = 12;
 
@@ -56,11 +56,16 @@ export function SignupPage() {
 
       setStep({ name: 'working', label: 'Registrando sua chave pública…' });
       await api.createAccount({ nickname: normalized, publicKey: identity.armoredPublicKey });
-      await keystore.save({ nickname: normalized, ...identity, savedAt: new Date().toISOString() });
+      // A conta já existe no servidor: uma falha do armazenamento local não pode
+      // descartar a chave. Seguimos para o backup, que vira a única cópia.
+      const stored = await keystore
+        .save({ nickname: normalized, ...identity, savedAt: new Date().toISOString() })
+        .then(() => true)
+        .catch(() => false);
 
       setPassphrase('');
       setConfirmation('');
-      setStep({ name: 'backup', nickname: normalized, ...identity });
+      setStep({ name: 'backup', nickname: normalized, ...identity, stored });
     } catch (error) {
       unlockedKey.current = null;
       const code = errorCode(error);
@@ -171,6 +176,19 @@ export function SignupPage() {
           </CardHeader>
           <CardContent className="grid gap-5">
             <Fingerprint value={step.fingerprint} />
+
+            {!step.stored && (
+              <Alert variant="destructive">
+                <AlertTriangleIcon />
+                <AlertTitle>Não foi possível salvar a chave neste navegador</AlertTitle>
+                <AlertDescription>
+                  <p>
+                    O armazenamento local está indisponível. O backup abaixo é a única cópia da sua chave privada: baixe
+                    antes de sair desta página. Para entrar depois, importe-o no login.
+                  </p>
+                </AlertDescription>
+              </Alert>
+            )}
 
             <Alert variant="warning">
               <AlertTriangleIcon />

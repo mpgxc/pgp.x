@@ -31,6 +31,19 @@ export const challengesRepository = {
     return row;
   },
 
+  /** Remove challenges vencidos da conta (chamado a cada nova emissão). */
+  async deleteExpiredForAccount(db: Database, accountId: string, now: Date): Promise<void> {
+    await db`DELETE FROM auth_challenges WHERE account_id = ${accountId} AND expires_at <= ${now}`;
+  },
+
+  /** Challenges ainda válidos da conta, consumidos ou não. */
+  async countUnexpiredForAccount(db: Database, accountId: string, now: Date): Promise<number> {
+    const [row] = await db`
+      SELECT count(*)::int AS count FROM auth_challenges
+      WHERE account_id = ${accountId} AND expires_at > ${now}`;
+    return row.count;
+  },
+
   /**
    * Consome o challenge de forma atômica: só uma requisição concorrente
    * consegue marcá-lo como usado. Retorna null se não existe ou já foi usado.
@@ -65,6 +78,13 @@ export const sessionsRepository = {
       JOIN cryptographic_keys k ON k.id = s.key_id AND k.status = 'active'
       WHERE s.token_hash = ${tokenHash} AND s.revoked_at IS NULL AND s.expires_at > ${now}`;
     return row ?? null;
+  },
+
+  /** Remove sessões expiradas ou revogadas da conta (chamado a cada login). */
+  async deleteStaleForAccount(db: Database, accountId: string, now: Date): Promise<void> {
+    await db`
+      DELETE FROM sessions
+      WHERE account_id = ${accountId} AND (expires_at <= ${now} OR revoked_at IS NOT NULL)`;
   },
 
   async revokeByTokenHash(db: Database, tokenHash: Uint8Array, now: Date): Promise<void> {
