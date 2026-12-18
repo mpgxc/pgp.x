@@ -132,12 +132,13 @@ Não há bindings: a SPA chama `/v1` pelo navegador, e a API não chama o web.
 Antes do primeiro deploy, crie um Postgres gerenciado (por exemplo, Neon pelo Marketplace da Vercel) e defina
 `DATABASE_URL` nas variáveis do projeto.
 
-**Migrations no deploy.** O build do serviço `api` roda `bun run db:migrate:deploy` antes de publicar a função:
+**Migrations no deploy.** O build do serviço `api` roda `bun run db:migrate:deploy` antes de publicar a função,
+em **todo deploy, produção e preview**. Se uma migration falhar, ou se faltar `DATABASE_URL`, o build falha e a
+versão anterior continua no ar.
 
-| Ambiente | Comportamento |
-| --- | --- |
-| Produção | Aplica as migrations pendentes. Se falharem, ou se faltar `DATABASE_URL`, o deploy falha e a versão anterior continua no ar |
-| Preview | Não migra, para que a migration de um PR não aprovado não chegue ao banco de produção. Com banco próprio por preview (branch do Neon), defina `MIGRATE_ON_PREVIEW=true` no ambiente Preview |
+Se o preview usar o mesmo banco da produção, a migration de um PR ainda não aprovado já chega à produção ao
+abrir o PR. Para isolar, configure no ambiente Preview uma `DATABASE_URL` própria (por exemplo, a integração
+do Neon cria um branch do banco por preview).
 
 O executor é idempotente e usa um advisory lock, então deploys simultâneos não aplicam a mesma migration duas
 vezes. As migrations precisam ser compatíveis com a versão anterior do código, que segue atendendo até o novo
