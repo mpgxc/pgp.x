@@ -45,7 +45,7 @@ cp .env.example .env
 ```
 
 ```bash
-sed -i "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+perl -pi -e "s/^POSTGRES_PASSWORD=\$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
 ```
 
 ```bash
